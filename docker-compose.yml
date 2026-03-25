@@ -1,17 +1,24 @@
-version: "3.7"
+version: "3.8"
 
 services:
-  web:
-    build: .
-    environment:
-      NODE_ENV:
-      MONGODB_URI: mongodb://mongo:27017/nodegoat
-    command: sh -c "until nc -z -w 2 mongo 27017 && echo 'mongo is ready for connections' && node artifacts/db-reset.js && npm start; do sleep 2; done"
-    ports:
-      - "4000:4000"
 
   mongo:
     image: mongo:4.4
-    user: mongodb
-    expose:
-      - 27017
+    container_name: mongo-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  app:
+    build: .
+    container_name: nodegoat-app
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+    environment:
+      - DB=mongodb://mongo:27017/nodegoat
+
+volumes:
+  mongo-data:
